@@ -1,0 +1,16 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": [
+                "cognito-idp:SignUp",
+                "cognito-idp:AdminConfirmSignUp",
+                "cognito-idp:AdminInitiateAuth",
+                "cognito-idp:GlobalSignOut",
+                "cognito-idp:AdminGetUser"
+            ],
+            "Resource": "arn:aws:cognito-idp:ap-south-1:902906904753:userpool/ap-south-1_OpFHqxQqw"
+        }
+    ]
+}
