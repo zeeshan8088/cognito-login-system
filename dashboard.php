@@ -1,9 +1,8 @@
 <?php
-require_once __DIR__ . '/../src/CognitoAuth.php';
+require_once __DIR__ . '/src/CognitoAuth.php';
 
 $auth = new CognitoAuth();
 
-// Protected page — redirect if not authenticated
 if (!$auth->isAuthenticated()) {
     header('Location: login.php');
     exit;
@@ -35,7 +34,6 @@ $initials = strtoupper(substr($user['name'], 0, 1));
     </div>
 
     <div class="page-wrapper dashboard-layout">
-        <!-- Navigation -->
         <nav class="nav">
             <div class="nav-inner">
                 <a href="dashboard.php" class="nav-brand">
@@ -52,15 +50,12 @@ $initials = strtoupper(substr($user['name'], 0, 1));
             </div>
         </nav>
 
-        <!-- Dashboard Content -->
         <div class="dashboard-content">
-            <!-- Welcome -->
             <div class="welcome-section">
                 <h2>Welcome back, <span class="gradient-text"><?= htmlspecialchars(explode(' ', $user['name'])[0]) ?></span> 👋</h2>
                 <p>Your secure dashboard powered by AWS Cognito authentication.</p>
             </div>
 
-            <!-- Stats Grid -->
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-icon purple">🛡️</div>
@@ -84,9 +79,7 @@ $initials = strtoupper(substr($user['name'], 0, 1));
                 </div>
             </div>
 
-            <!-- Panels -->
             <div class="panels-grid">
-                <!-- Profile Panel -->
                 <div class="panel">
                     <div class="panel-header">
                         <span class="panel-icon">👤</span>
@@ -116,7 +109,6 @@ $initials = strtoupper(substr($user['name'], 0, 1));
                     </div>
                 </div>
 
-                <!-- Activity Panel -->
                 <div class="panel">
                     <div class="panel-header">
                         <span class="panel-icon">📋</span>
@@ -125,7 +117,7 @@ $initials = strtoupper(substr($user['name'], 0, 1));
                     <?php if (empty($activities)): ?>
                         <div class="empty-state">
                             <div class="empty-icon">📭</div>
-                            <p>No activity recorded yet.<br>Activity logging requires MySQL.</p>
+                            <p>No activity recorded yet.<br>Activity logging via MySQL is active.</p>
                         </div>
                     <?php else: ?>
                         <ul class="activity-list">
@@ -154,7 +146,6 @@ $initials = strtoupper(substr($user['name'], 0, 1));
                 </div>
             </div>
 
-            <!-- Architecture Badge -->
             <div class="architecture-badge">
                 <h4>Technology Stack</h4>
                 <div class="tech-stack">
@@ -185,7 +176,6 @@ $initials = strtoupper(substr($user['name'], 0, 1));
                 </div>
             </div>
 
-            <!-- Actions -->
             <div class="dashboard-actions">
                 <a href="logout.php" class="btn btn-danger">🚪 Sign Out</a>
             </div>
@@ -193,8 +183,7 @@ $initials = strtoupper(substr($user['name'], 0, 1));
     </div>
 
     <script>
-        // Auto-refresh session duration every 30 seconds
-        setInterval(() => { location.reload(); }, 60000);
+        setTimeout(() => { location.reload(); }, 60000);
     </script>
 </body>
 </html>

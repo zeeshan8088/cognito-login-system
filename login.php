@@ -1,9 +1,8 @@
 <?php
-require_once __DIR__ . '/../src/CognitoAuth.php';
+require_once __DIR__ . '/src/CognitoAuth.php';
 
 $auth = new CognitoAuth();
 
-// Already logged in? Go to dashboard
 if ($auth->isAuthenticated()) {
     header('Location: dashboard.php');
     exit;

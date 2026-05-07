@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../src/CognitoAuth.php';
+require_once __DIR__ . '/src/CognitoAuth.php';
 
 $auth = new CognitoAuth();
 $auth->logout();

@@ -1,7 +1,6 @@
 <?php
 /**
  * CognitoAuth - AWS Cognito Authentication Handler
- * Handles register, login, confirm, and logout via AWS SDK
  */
 
 require_once __DIR__ . '/../vendor/autoload.php';
@@ -27,13 +26,10 @@ class CognitoAuth
         ]);
     }
 
-    /**
-     * Register a new user
-     */
     public function register(string $email, string $password, string $name): array
     {
         try {
-            $result = $this->client->signUp([
+            $this->client->signUp([
                 'ClientId' => $this->clientId,
                 'Username' => $email,
                 'Password' => $password,
@@ -43,7 +39,6 @@ class CognitoAuth
                 ],
             ]);
 
-            // Auto-confirm the user (for demo purposes)
             $this->client->adminConfirmSignUp([
                 'UserPoolId' => $this->userPoolId,
                 'Username'   => $email,
@@ -51,25 +46,19 @@ class CognitoAuth
 
             logActivity($email, 'REGISTER');
 
-            return [
-                'success' => true,
-                'message' => 'Account created successfully! You can now log in.',
-            ];
+            return ['success' => true, 'message' => 'Account created successfully! You can now log in.'];
         } catch (AwsException $e) {
             $code = $e->getAwsErrorCode();
             $msg = match ($code) {
-                'UsernameExistsException'    => 'An account with this email already exists.',
-                'InvalidPasswordException'   => 'Password does not meet requirements: min 8 chars, uppercase, lowercase, and number.',
-                'InvalidParameterException'  => 'Please check your input and try again.',
-                default                      => 'Registration failed: ' . $e->getAwsErrorMessage(),
+                'UsernameExistsException'   => 'An account with this email already exists.',
+                'InvalidPasswordException'  => 'Password does not meet requirements: min 8 chars, uppercase, lowercase, and number.',
+                'InvalidParameterException' => 'Please check your input and try again.',
+                default                     => 'Registration failed: ' . $e->getAwsErrorMessage(),
             };
             return ['success' => false, 'message' => $msg];
         }
     }
 
-    /**
-     * Authenticate a user
-     */
     public function login(string $email, string $password): array
     {
         try {
@@ -84,18 +73,12 @@ class CognitoAuth
             ]);
 
             $authResult = $result->get('AuthenticationResult');
-            $idToken = $authResult['IdToken'];
-            $accessToken = $authResult['AccessToken'];
-            $refreshToken = $authResult['RefreshToken'] ?? '';
+            $payload = $this->decodeJwtPayload($authResult['IdToken']);
 
-            // Decode ID token to get user attributes
-            $payload = $this->decodeJwtPayload($idToken);
-
-            // Store in session
             $_SESSION['authenticated'] = true;
-            $_SESSION['id_token']      = $idToken;
-            $_SESSION['access_token']  = $accessToken;
-            $_SESSION['refresh_token'] = $refreshToken;
+            $_SESSION['id_token']      = $authResult['IdToken'];
+            $_SESSION['access_token']  = $authResult['AccessToken'];
+            $_SESSION['refresh_token'] = $authResult['RefreshToken'] ?? '';
             $_SESSION['user_email']    = $payload['email'] ?? $email;
             $_SESSION['user_name']     = $payload['name'] ?? 'User';
             $_SESSION['login_time']    = time();
@@ -106,19 +89,16 @@ class CognitoAuth
         } catch (AwsException $e) {
             $code = $e->getAwsErrorCode();
             $msg = match ($code) {
-                'NotAuthorizedException'       => 'Incorrect email or password.',
-                'UserNotFoundException'        => 'No account found with this email.',
-                'UserNotConfirmedException'    => 'Please verify your email before logging in.',
+                'NotAuthorizedException'         => 'Incorrect email or password.',
+                'UserNotFoundException'          => 'No account found with this email.',
+                'UserNotConfirmedException'      => 'Please verify your email before logging in.',
                 'PasswordResetRequiredException' => 'You need to reset your password.',
-                default                        => 'Login failed: ' . $e->getAwsErrorMessage(),
+                default                          => 'Login failed: ' . $e->getAwsErrorMessage(),
             };
             return ['success' => false, 'message' => $msg];
         }
     }
 
-    /**
-     * Log out the current user
-     */
     public function logout(): array
     {
         try {
@@ -127,38 +107,26 @@ class CognitoAuth
                     'AccessToken' => $_SESSION['access_token'],
                 ]);
             }
-
             $email = $_SESSION['user_email'] ?? 'unknown';
             logActivity($email, 'LOGOUT');
-
             session_unset();
             session_destroy();
-
             return ['success' => true, 'message' => 'Logged out successfully.'];
         } catch (AwsException $e) {
-            // Even if Cognito signout fails, destroy local session
             session_unset();
             session_destroy();
             return ['success' => true, 'message' => 'Logged out.'];
         }
     }
 
-    /**
-     * Check if user is authenticated
-     */
     public function isAuthenticated(): bool
     {
         return isset($_SESSION['authenticated']) && $_SESSION['authenticated'] === true;
     }
 
-    /**
-     * Get current user info from session
-     */
     public function getCurrentUser(): ?array
     {
-        if (!$this->isAuthenticated()) {
-            return null;
-        }
+        if (!$this->isAuthenticated()) return null;
         return [
             'email'      => $_SESSION['user_email'] ?? '',
             'name'       => $_SESSION['user_name'] ?? '',
@@ -166,15 +134,10 @@ class CognitoAuth
         ];
     }
 
-    /**
-     * Decode JWT payload (base64)
-     */
     private function decodeJwtPayload(string $jwt): array
     {
         $parts = explode('.', $jwt);
-        if (count($parts) !== 3) {
-            return [];
-        }
+        if (count($parts) !== 3) return [];
         $payload = base64_decode(strtr($parts[1], '-_', '+/'));
         return json_decode($payload, true) ?: [];
     }

@@ -1,16 +1,14 @@
 <?php
-require_once __DIR__ . '/../src/CognitoAuth.php';
+require_once __DIR__ . '/src/CognitoAuth.php';
 
 $auth = new CognitoAuth();
 
-// Already logged in? Go to dashboard
 if ($auth->isAuthenticated()) {
     header('Location: dashboard.php');
     exit;
 }
 
 $error = '';
-$success = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name     = trim($_POST['name'] ?? '');
@@ -122,7 +120,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <script>
-        // Password strength meter
         const passwordInput = document.getElementById('password');
         const bars = [document.getElementById('bar1'), document.getElementById('bar2'),
                       document.getElementById('bar3'), document.getElementById('bar4')];
@@ -141,9 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             bars.forEach((bar, i) => {
                 bar.className = 'bar';
-                if (i < score) {
-                    bar.classList.add('active', levels[score]);
-                }
+                if (i < score) bar.classList.add('active', levels[score]);
             });
 
             strengthText.textContent = val.length > 0 ? labels[score] : '';
